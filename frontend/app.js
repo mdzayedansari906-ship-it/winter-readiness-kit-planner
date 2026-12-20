@@ -672,8 +672,17 @@
     syncInputs();
     submit();
   } else if (demo === "3") {
-    // the wizard itself, for screenshots: step 2 with sample values
+    // screenshot helpers: the wizard with sample values on a given step
     fillSample();
     showStep(2);
+  } else if (demo === "4") {
+    fillSample();
+    showStep(1);
+  } else if (demo === "5") {
+    fillSample();
+    showStep(3);
+  } else if (demo === "6") {
+    fillSample();
+    showStep(4);
   }
 })();
