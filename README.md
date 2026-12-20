@@ -154,11 +154,25 @@ git push -u origin main
 
 Create the empty public repo on GitHub first (no README, no .gitignore), then run the commands.
 
+## Run it the AWS way (SAM)
+
+`template.yaml` defines the backend as AWS infrastructure: one Lambda function, the HTTP API with both routes, and the S3 bucket for the frontend. AWS SAM is AWS's open-source tool, so the Lambda package can be built and checked without an account. Verified on this project with SAM CLI 1.175.0:
+
+```bash
+sam validate --lint      # template.yaml is a valid SAM Template
+sam build                # Build Succeeded -> .aws-sam/build/PlannerFunction
+```
+
+`sam local start-api` runs the real Lambda in a container (needs Docker) and serves `http://127.0.0.1:3000/plan`. Details: **[deploy/SAM_LOCAL.md](deploy/SAM_LOCAL.md)**.
+
 ## Deploy
 
-See **[deploy/CONSOLE_STEPS.md](deploy/CONSOLE_STEPS.md)** for the full click-by-click path: Lambda zip upload, API Gateway routes and CORS, S3 static website hosting, and the one line in `frontend/config.js` that connects them. No CLI required.
+Two paths, same result:
 
-`tools/make_lambda_zip.sh` builds the upload zip (it must have `handler.py` at the root).
+* **One command:** `sam build && sam deploy --guided`, then upload `frontend/` to the bucket it creates. Outputs give `ApiUrl`, `WebsiteBucketName` and `WebsiteUrl`.
+* **No CLI:** **[deploy/CONSOLE_STEPS.md](deploy/CONSOLE_STEPS.md)** - Lambda zip upload, API Gateway routes and CORS, S3 static website hosting, and the one line in `frontend/config.js` that connects them.
+
+`tools/make_lambda_zip.sh` builds the upload zip for the console path (it must have `handler.py` at the root).
 
 ## Project layout
 
@@ -176,6 +190,8 @@ frontend/
   app.js                payload building, fetch, rendering
   styles.css            dark winter theme, responsive
   config.js             API base URL (empty = same origin, local dev)
+template.yaml         AWS SAM: Lambda + HTTP API + S3 bucket + bucket policy
+deploy/SAM_LOCAL.md   build and run the Lambda with AWS SAM, deploy in one command
 deploy/CONSOLE_STEPS.md AWS console deployment, no CLI
 submission/WRITEUP.md   short write-up for the submission form
 submission/VIDEO_SCRIPT.md  timed script for the <3 minute demo
@@ -188,5 +204,9 @@ sample_input.json       the demo household
 * The rules encode warmth and safety reasoning, not medical advice. Cold-related health risk is handled with plain safety notes, not diagnosis.
 * Weather is not fetched, by design: the user states the night temperature, or the plan says it does not know.
 * Next: save a plan as a printable checklist, add an Odia/Hindi UI, and let a local NGO reuse the same engine with their own price list.
+
+No third-party code: the backend is Python standard library only, and the frontend is plain HTML, CSS and JavaScript with no libraries, so there is nothing to credit or license beyond this repository.
+
+AI tools used while building: Instinct, the assistant the author works with (planning, code, tests, documentation), with every rule, number and test reviewed and run by hand.
 
 Not affiliated with AWS or WeMakeDevs; built for their December 2026 hackathon.

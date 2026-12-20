@@ -1,0 +1,96 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Winter Readiness Kit Planner - one Lambda function behind an HTTP API, plus the S3 bucket that serves the static frontend.
+
+# Deploy (needs an AWS account):
+#   sam build && sam deploy --guided
+#
+# Run locally (needs Docker for sam local):
+#   sam build && sam local start-api
+#
+# The frontend is uploaded to the WebsiteBucket output by hand; see
+# deploy/CONSOLE_STEPS.md for the console version of every step below.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 256
+    Architectures:
+      - x86_64
+
+Resources:
+  PlannerApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Description: Winter Readiness Kit Planner API
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - content-type
+        MaxAge: 600
+
+  PlannerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: winter-planner-api
+      Description: Deterministic winter readiness planning engine
+      CodeUri: backend/
+      Handler: handler.lambda_handler
+      Environment:
+        Variables:
+          ALLOWED_ORIGIN: "*"
+      Events:
+        PlanRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PlannerApi
+            Path: /plan
+            Method: POST
+        HealthRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PlannerApi
+            Path: /health
+            Method: GET
+
+  WebsiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+
+  WebsiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebsiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadForWebsite
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub "arn:aws:s3:::${WebsiteBucket}/*"
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the API (put this in frontend/config.js as API_BASE)
+    Value: !Sub "https://${PlannerApi}.execute-api.${AWS::Region}.amazonaws.com"
+  WebsiteBucketName:
+    Description: Upload the four files in frontend/ to this bucket
+    Value: !Ref WebsiteBucket
+  WebsiteUrl:
+    Description: Public website URL once the frontend is uploaded
+    Value: !GetAtt WebsiteBucket.WebsiteURL

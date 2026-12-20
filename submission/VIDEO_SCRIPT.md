@@ -1,31 +1,44 @@
-# Demo video script - target 2:50, hard limit 3:00
+# Demo video script - target 2:45, hard limit 3:00
 
-Record at 1080p. Two browser tabs ready: the deployed site, and the AWS console with the Lambda, API Gateway and S3 pages already open. Talk while you click; do not read a script word for word, keep the numbers on screen.
+The form asks the video to cover: the project, the tech stack and architecture, how AWS is used, and optionally what you learned. This script does all four.
+
+Record at 1080p with your voice. macOS: `Cmd+Shift+5` -> Record Entire Screen (or a selected portion) -> Record. Keep the browser zoom at 110-125%.
+
+Before you record, have open:
+1. The repo page on GitHub (README visible).
+2. A terminal in the project folder.
+3. The app running: `cd backend && python3 local_server.py` then http://127.0.0.1:8000/?demo=1 in a tab (press Back/refresh to start clean).
 
 | Time | On screen | Say (in your own words) |
 | --- | --- | --- |
-| 0:00-0:12 | Deployed site, top of page | "This is the Winter Readiness Kit Planner. Winter help is usually one generic list: blankets, a heater. That does not tell a family with a small budget what to buy first." |
-| 0:12-0:24 | Step 1: tap + on Children and Elderly so it reads 2 adults, 1 child, 1 elderly. Press **Next** | "So I ask four short things: who lives there, how cold the nights get, how the room is heated, and what they already own. Four people here, including a child and an elderly parent." |
-| 0:24-0:40 | Step 2: type 4 in the temperature box, tap **Often** for power cuts, Next. Step 3: tap **Nothing yet**, **No geyser**, Next. Step 4: blankets 2, budget 5000, press **See my plan** | "A four degree night, power cuts, no heater at home, two blankets already, five thousand rupees to spend." |
-| 0:40-0:58 | Results appear; scroll slowly through the list | "It comes back with a priority list: the heater first, then thermal layers, then blankets. Each row shows the quantity and the cost range." |
-| 0:58-1:10 | Tap the heater row so it expands | "Tap any row and it explains itself: no heating arrangement and severe cold nights, so one room gets heated while the rest stays closed. The little tags are the exact answers that produced it." |
-| 1:10-1:22 | Point at the cost figure and the red badge | "Costs are ranges, not quotes: about eight thousand eight hundred to seventeen thousand six hundred. The red badge is the honest part: five thousand covers the essentials, the full plan is about three thousand eight hundred short." |
-| 1:22-1:34 | Open **If money is tight**, then **Keep in mind** | "If money is short it says what to drop and what to ask locally, without ever claiming anyone is eligible for a scheme. And it adds safety notes for the setup it was told about." |
-| 1:34-1:52 | Open `?demo=2` (three adults, one temperature, nothing else) | "Here is the part I care about most. Same tool, but I only tell it three adults and a six degree night. It does not invent the rest: it lists the heating, the power supply and the budget as answers it did not guess, and says what each one would change. No heater advice without knowing the heating, no affordability claim without a budget." |
-| 1:52-2:04 | AWS console: S3 bucket, Properties, Static website hosting, open the endpoint | "The site is four static files on Amazon S3, served from the bucket's website endpoint. That is the URL you are looking at." |
-| 2:04-2:22 | API Gateway: the API, Routes page showing `GET /health` and `POST /plan`, then Integrations | "The form calls this HTTP API. Two routes, health and plan, both proxied straight to the Lambda. CORS is configured here, which is why the S3 page can call a different domain." |
-| 2:22-2:40 | Lambda: function page, code tree showing `handler.py` and `planner/`, Configuration (runtime Python 3.12, 10s timeout), then a Test run returning the plan, then CloudWatch log stream | "This is the whole engine: a Python Lambda, standard library only, no database and no LLM in the decision path. Same input, same plan, every time. That is why the twenty-two unit tests can pin the behaviour, including the missing-information cases. CloudWatch shows the invocation, and the request body is never logged." |
-| 2:40-2:52 | Back to the site, results visible | "Deterministic rules, honest gaps, AWS doing the work: S3 for the site, API Gateway for the API, Lambda for the engine. Thanks for watching." |
+| 0:00-0:12 | The app, top of the page | "This is the Winter Readiness Kit Planner. Winter help usually arrives as one generic list: blankets, a heater. That does not tell a family on a small budget what to buy first." |
+| 0:12-0:30 | Step 1: tap + on Children and Elderly so it reads 2 adults, 1 child, 1 elderly. Next. Step 2: type 4, tap Often for power cuts. Next. | "So I ask four short things: who lives at home, how cold the nights get, how the room is heated, and what they already own. Four people here, including a child and an elderly parent." |
+| 0:30-0:40 | Step 3: tap Nothing yet, No geyser. Step 4: blankets 2, budget 5000, press See my plan. | "A four degree night, power cuts, no heater, two blankets already, five thousand rupees to spend." |
+| 0:40-1:00 | Results. Point at the cost figure and the red badge. | "It returns a priority list: the heater first, then thermal layers, then blankets, with a cost range. Ranges, not quotes. The badge is the honest part: five thousand covers the essentials, the full plan is about three thousand eight hundred short." |
+| 1:00-1:15 | Tap the heater row so it expands | "Every row explains itself: no heating arrangement and severe cold nights, so one room gets heated. Those little tags are the exact answers that produced it, so nothing is a black box." |
+| 1:15-1:35 | Open `http://127.0.0.1:8000/?demo=2` | "Now the part I care about most. Same tool, but I only give it three adults and a six degree night. It does not invent the rest: it lists heating, power and budget as answers it did not guess, and says what each one would change. No heater advice without knowing the heating." |
+| 1:35-2:05 | Terminal: `sam validate --lint`, then `sam build`, then open `template.yaml` and scroll to `PlannerFunction`, `PlannerApi`, `WebsiteBucket` | "The engine is a Python Lambda function. This is the AWS SAM template: one Lambda, an HTTP API with the two routes, and an S3 bucket for the site. SAM is AWS's open-source tool, so it validates and builds the exact Lambda package without an account. Here is the build output, and this is the artifact Lambda would receive." |
+| 2:05-2:25 | Editor: `backend/handler.py` (routes), then `backend/planner/engine.py` (the rules), then run the tests: `cd backend && python3 -m unittest discover -s tests` | "The handler is plain Python: two routes, CORS, a size limit, no state. The rules are deterministic, so the same answers always give the same plan, and twenty-two tests pin that, including the missing-information cases. No LLM writes the advice." |
+| 2:25-2:45 | Back to the app results, then the GitHub README | "Deterministic rules, honest gaps, and AWS doing the work: Lambda for the engine, API Gateway for the API, S3 for the site, all defined in one SAM template. Deploy is one command when the account is ready. Thanks for watching." |
+
+## If Docker is installed (optional upgrade, 20 seconds)
+
+Instead of only `sam build`, you can run `sam local start-api` in the terminal and show:
+
+* the terminal printing a Lambda invocation for `POST /plan`
+* the same app in the browser with `API_BASE` set to `http://127.0.0.1:3000`
+
+That is the strongest version of the AWS section: a real Lambda container answering the app. If Docker is not installed, the script above is the version to record; do not install Docker tonight.
 
 ## Checklist before uploading
 
-* Video is under 3:00 (aim 2:45 so trimming does not push you over).
-* The AWS console screens visible: S3 website hosting, API Gateway routes, Lambda code + configuration, CloudWatch log.
-* Browser zoom at 110-125% so text is readable on a phone.
-* Upload to YouTube as **Unlisted** (or Public), title "Winter Readiness Kit Planner - AWS Winter Hacks demo", and put the link in the submission form.
-* Do one dry run with a timer first; the console section is where people overrun.
+* Under 3:00 (aim 2:45).
+* YouTube, Public or Unlisted.
+* Open the link in a signed-out browser window before submitting.
+* Title: "Winter Readiness Kit Planner - Winter Hacks 2026 demo".
+* Description: repo link + "Built with AWS Lambda, API Gateway and S3, defined with AWS SAM."
 
 ## If something breaks on camera
 
-* If the API fails, do not debug live: say "the API is not responding, here is the same plan from a local run", switch to the local server tab, and continue. Judges care that the logic is real.
-* If the AWS console is slow, start the recording on the site and open the console tabs beforehand.
+* If the API fails, do not debug live: say "the API is not responding, here is the same plan from a local run", switch to the tab that already has the results, and continue.
+* If `sam` is not installed, skip the terminal block and show `template.yaml` plus the README architecture section instead. Do not spend recording time installing tools.
