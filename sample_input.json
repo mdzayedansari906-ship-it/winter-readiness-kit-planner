@@ -1,0 +1,26 @@
+{
+  "household": {
+    "adults": 2,
+    "children": 1,
+    "elderly": 1,
+    "infants": 0
+  },
+  "climate": {
+    "night_temp_c": 4,
+    "power_reliability": "frequent_outages"
+  },
+  "heating": {
+    "primary": "none",
+    "fuel_used_indoors": false,
+    "water_heating": "none"
+  },
+  "supplies": {
+    "bedding_units": 2,
+    "warm_layers_per_person": 1,
+    "hot_water_bag": false
+  },
+  "health": {
+    "respiratory_condition": true
+  },
+  "budget_inr": 5000
+}
