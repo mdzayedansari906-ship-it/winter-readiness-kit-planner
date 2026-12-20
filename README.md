@@ -7,7 +7,8 @@ Built for **AWS Winter Hacks (WeMakeDevs x AWS)**, December 2026.
 ![The plan screen](docs/screenshot-plan.png)
 
 Repo: https://github.com/mdzayedansari906-ship-it/winter-readiness-kit-planner
-Live demo: deployed on AWS (Lambda + API Gateway + S3) on 20 December 2026; the website link is in the submission.
+Demo video (1:49): https://youtu.be/cjbHYb_kzIk
+Live demo: not deployed before the deadline. The deploy is one command (`sam deploy --guided`) or the console steps in `deploy/`; nothing in the code changes for it.
 
 ---
 
