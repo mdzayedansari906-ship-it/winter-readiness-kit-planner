@@ -8,8 +8,8 @@ Built for **AWS Winter Hacks (WeMakeDevs x AWS)**, December 2026.
 
 Repo: https://github.com/mdzayedansari906-ship-it/winter-readiness-kit-planner
 Demo video (1:49): https://youtu.be/cjbHYb_kzIk
-Live demo: **http://winter-readiness-planner-181274013046-2026.s3-website.ap-south-1.amazonaws.com**
-API behind it: `https://w1xo8ft683.execute-api.ap-south-1.amazonaws.com` (HTTP API + Lambda, `ap-south-1`, free tier). HTTPS variant of the site: https://winter-readiness-planner-181274013046-2026.s3.ap-south-1.amazonaws.com/index.html (the website endpoint is the canonical one because it serves `index.html` at `/`).
+Live demo: **https://winter-readiness-planner-181274013046-2026.s3.ap-south-1.amazonaws.com/index.html** (HTTPS, no browser warning)
+API behind it: `https://w1xo8ft683.execute-api.ap-south-1.amazonaws.com` (HTTP API + Lambda, `ap-south-1`, free tier). The S3 website endpoint http://winter-readiness-planner-181274013046-2026.s3-website.ap-south-1.amazonaws.com serves the same app at `/` but only over plain HTTP.
 
 ---
 
